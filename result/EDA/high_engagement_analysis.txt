@@ -1,0 +1,108 @@
+================================================================================
+HIGH ENGAGEMENT TWEET ANALYSIS
+================================================================================
+
+
+================================================================================
+TRUMP TWEETS - KEYWORD ENRICHMENT
+================================================================================
+
+Top 20 Enriched Keywords (High vs Low Engagement):
+(Ratio > 1.0 means more frequent in high-engagement tweets)
+
+   1. layered                   -   5.31x enrichment
+   2. great news                -   4.94x enrichment
+   3. subscribe                 -   3.66x enrichment
+   4. writes                    -   3.61x enrichment
+   5. cartoon                   -   3.32x enrichment
+   6. participate               -   3.14x enrichment
+   7. democratic presidential   -   3.09x enrichment
+   8. live updates              -   3.04x enrichment
+   9. watch video               -   2.97x enrichment
+  10. airport                   -   2.87x enrichment
+  11. office president          -   2.86x enrichment
+  12. participation             -   2.80x enrichment
+  13. challenger                -   2.59x enrichment
+  14. air filthy                -   2.53x enrichment
+  15. arab                      -   2.49x enrichment
+  16. 49                        -   2.44x enrichment
+  17. battleground state        -   2.44x enrichment
+  18. 69                        -   2.40x enrichment
+  19. retweet                   -   2.39x enrichment
+  20. icymi                     -   2.39x enrichment
+
+Top 20 Keywords in High-Engagement Tweets (by frequency):
+
+   1. win                       -    1,562 occurrences
+   2. votes                     -    1,533 occurrences
+   3. going                     -    1,176 occurrences
+   4. america                   -    1,149 occurrences
+   5. donald                    -    1,115 occurrences
+   6. time                      -    1,092 occurrences
+   7. wins                      -      973 occurrences
+   8. joe                       -      968 occurrences
+   9. hes                       -      964 occurrences
+  10. think                     -      956 occurrences
+  11. 2020                      -      949 occurrences
+  12. supporters                -      939 occurrences
+  13. did                       -      937 occurrences
+  14. dont                      -      926 occurrences
+  15. day                       -      924 occurrences
+  16. won                       -      903 occurrences
+  17. know                      -      898 occurrences
+  18. right                     -      895 occurrences
+  19. good                      -      873 occurrences
+  20. world                     -      867 occurrences
+
+
+================================================================================
+BIDEN TWEETS - KEYWORD ENRICHMENT
+================================================================================
+
+Top 20 Enriched Keywords (High vs Low Engagement):
+(Ratio > 1.0 means more frequent in high-engagement tweets)
+
+   1. follow live               -  10.45x enrichment
+   2. yesterday win             -   7.08x enrichment
+   3. lv                        -   6.55x enrichment
+   4. mirage amp                -   5.43x enrichment
+   5. amp wi                    -   4.36x enrichment
+   6. live updates              -   4.07x enrichment
+   7. workload                  -   3.99x enrichment
+   8. workload count            -   3.90x enrichment
+   9. amp workload              -   3.82x enrichment
+  10. count mailins             -   3.74x enrichment
+  11. writes                    -   3.69x enrichment
+  12. mi amp                    -   3.68x enrichment
+  13. 917 votes                 -   3.52x enrichment
+  14. trumps lead               -   3.48x enrichment
+  15. wi amp                    -   3.34x enrichment
+  16. mailins                   -   3.33x enrichment
+  17. pa mi                     -   3.32x enrichment
+  18. 917                       -   3.27x enrichment
+  19. democratic presidential   -   3.24x enrichment
+  20. amp mi                    -   3.22x enrichment
+
+Top 20 Keywords in High-Engagement Tweets (by frequency):
+
+   1. win                       -    1,811 occurrences
+   2. votes                     -    1,731 occurrences
+   3. america                   -    1,495 occurrences
+   4. joe biden                 -    1,398 occurrences
+   5. wins                      -    1,363 occurrences
+   6. voted                     -    1,214 occurrences
+   7. won                       -    1,181 occurrences
+   8. time                      -    1,140 occurrences
+   9. did                       -    1,106 occurrences
+  10. new                       -    1,099 occurrences
+  11. im                        -    1,097 occurrences
+  12. congratulations           -    1,077 occurrences
+  13. people                    -    1,075 occurrences
+  14. good                      -    1,057 occurrences
+  15. right                     -    1,052 occurrences
+  16. going                     -    1,000 occurrences
+  17. day                       -      981 occurrences
+  18. today                     -      956 occurrences
+  19. love                      -      942 occurrences
+  20. 2020                      -      921 occurrences
+

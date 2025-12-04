@@ -1,0 +1,47 @@
+================================================================================
+CORRELATION ANALYSIS
+================================================================================
+
+
+================================================================================
+TRUMP TWEETS - KEY CORRELATIONS
+================================================================================
+
+Engagement Correlations:
+  Engagement vs Word Count:     0.0077
+  Engagement vs Sentiment:      0.0020
+  Engagement vs Follower Count:  0.0689
+
+Full Correlation Matrix:
+                      engagement  word_count  sentiment  user_followers_count
+engagement              1.000000    0.007719   0.002021              0.068919
+word_count              0.007719    1.000000  -0.062164             -0.010771
+sentiment               0.002021   -0.062164   1.000000              0.004886
+user_followers_count    0.068919   -0.010771   0.004886              1.000000
+
+Interpretation:
+  - Word count has minimal correlation with engagement
+  - Sentiment has minimal correlation with engagement
+
+
+================================================================================
+BIDEN TWEETS - KEY CORRELATIONS
+================================================================================
+
+Engagement Correlations:
+  Engagement vs Word Count:     0.0106
+  Engagement vs Sentiment:      0.0042
+  Engagement vs Follower Count:  0.3126
+
+Full Correlation Matrix:
+                      engagement  word_count  sentiment  user_followers_count
+engagement              1.000000    0.010552   0.004227              0.312579
+word_count              0.010552    1.000000  -0.017074             -0.005034
+sentiment               0.004227   -0.017074   1.000000              0.004269
+user_followers_count    0.312579   -0.005034   0.004269              1.000000
+
+Interpretation:
+  - Word count has minimal correlation with engagement
+  - Sentiment has minimal correlation with engagement
+  - Follower count shows moderate positive correlation with engagement
+

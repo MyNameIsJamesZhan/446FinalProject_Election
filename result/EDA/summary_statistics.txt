@@ -1,0 +1,69 @@
+================================================================================
+EXPLORATORY DATA ANALYSIS - SUMMARY STATISTICS
+2020 US Election Tweet Data
+================================================================================
+
+
+================================================================================
+TRUMP TWEETS
+================================================================================
+
+Dataset Size: 582,123 tweets
+
+Word Count Statistics:
+  Mean:   20.01 words
+  Median: 17.00 words
+  Std:    12.94 words
+
+Sentiment Statistics:
+  Mean:   -0.0024
+  Median: 0.0000
+  Std:    0.5007
+
+Engagement Statistics:
+  Mean:   8.27
+  Median: 0.00
+  Std:    229.94
+
+Zero Engagement:
+  Zero Likes:      58.99%
+  Zero Engagement: 56.67%
+
+Engagement Distribution:
+  0         :  329,864 tweets (56.67%)
+  1-10      :  221,885 tweets (38.12%)
+  1000+     :      600 tweets ( 0.10%)
+  101-1000  :    4,726 tweets ( 0.81%)
+  11-100    :   25,048 tweets ( 4.30%)
+
+================================================================================
+BIDEN TWEETS
+================================================================================
+
+Dataset Size: 468,044 tweets
+
+Word Count Statistics:
+  Mean:   18.70 words
+  Median: 15.00 words
+  Std:    12.76 words
+
+Sentiment Statistics:
+  Mean:   0.1138
+  Median: 0.0000
+  Std:    0.4850
+
+Engagement Statistics:
+  Mean:   12.63
+  Median: 0.00
+  Std:    587.70
+
+Zero Engagement:
+  Zero Likes:      54.37%
+  Zero Engagement: 52.29%
+
+Engagement Distribution:
+  0         :  244,746 tweets (52.29%)
+  1-10      :  191,821 tweets (40.98%)
+  1000+     :      612 tweets ( 0.13%)
+  101-1000  :    5,022 tweets ( 1.07%)
+  11-100    :   25,843 tweets ( 5.52%)

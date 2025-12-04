@@ -1,0 +1,29 @@
+2025-12-03 12:22:58 | INFO     | ================================================================================
+2025-12-03 12:22:58 | INFO     | EXPLORATORY DATA ANALYSIS - 2020 US ELECTION TWEETS
+2025-12-03 12:22:58 | INFO     | ================================================================================
+2025-12-03 12:22:58 | INFO     | Input directory:  dataset
+2025-12-03 12:22:58 | INFO     | Output directory: result/EDA
+2025-12-03 12:22:58 | INFO     | TF-IDF features:  5000
+2025-12-03 12:22:58 | INFO     | Figure DPI:       300
+2025-12-03 12:22:58 | INFO     | Output directory ready: result/EDA
+2025-12-03 12:22:58 | INFO     | ================================================================================
+2025-12-03 12:22:58 | INFO     | STEP 1: Loading data...
+2025-12-03 12:22:58 | INFO     | ================================================================================
+2025-12-03 12:22:58 | INFO     | Loading Trump data from dataset/trump_cleaned.csv
+2025-12-03 12:22:58 | ERROR    | Unexpected error loading data: Trump data file not found: dataset/trump_cleaned.csv
+2025-12-03 12:22:58 | ERROR    | Analysis pipeline failed: Data loading failed: Trump data file not found: dataset/trump_cleaned.csv
+Traceback (most recent call last):
+  File "/Users/jameszhan/Projects/MATH446/US_Election_2020/EDA/EDA.py", line 201, in load_data
+    raise DataLoadError(f"Trump data file not found: {trump_path}")
+DataLoadError: Trump data file not found: dataset/trump_cleaned.csv
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/jameszhan/Projects/MATH446/US_Election_2020/EDA/EDA.py", line 1291, in run_full_analysis
+    self.trump_df, self.joe_df = self.load_data()
+                                 ^^^^^^^^^^^^^^^^
+  File "/Users/jameszhan/Projects/MATH446/US_Election_2020/EDA/EDA.py", line 220, in load_data
+    raise DataLoadError(f"Data loading failed: {e}")
+DataLoadError: Data loading failed: Trump data file not found: dataset/trump_cleaned.csv
+2025-12-03 12:22:58 | ERROR    | Analysis failed: Data loading failed: Trump data file not found: dataset/trump_cleaned.csv

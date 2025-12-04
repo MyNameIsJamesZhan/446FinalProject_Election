@@ -1,0 +1,118 @@
+2025-12-03 12:23:20 | INFO     | ================================================================================
+2025-12-03 12:23:20 | INFO     | EXPLORATORY DATA ANALYSIS - 2020 US ELECTION TWEETS
+2025-12-03 12:23:20 | INFO     | ================================================================================
+2025-12-03 12:23:20 | INFO     | Input directory:  dataset
+2025-12-03 12:23:20 | INFO     | Output directory: result/EDA
+2025-12-03 12:23:20 | INFO     | TF-IDF features:  5000
+2025-12-03 12:23:20 | INFO     | Figure DPI:       300
+2025-12-03 12:23:20 | INFO     | Output directory ready: result/EDA
+2025-12-03 12:23:20 | INFO     | ================================================================================
+2025-12-03 12:23:20 | INFO     | STEP 1: Loading data...
+2025-12-03 12:23:20 | INFO     | ================================================================================
+2025-12-03 12:23:20 | INFO     | Loading Trump data from dataset/trump_cleaned.csv
+2025-12-03 12:23:23 | INFO     | Loaded 582,123 Trump tweets
+2025-12-03 12:23:23 | INFO     | Loading Biden data from dataset/joe_cleaned.csv
+2025-12-03 12:23:25 | INFO     | Loaded 468,044 Biden tweets
+2025-12-03 12:23:25 | INFO     | 
+================================================================================
+2025-12-03 12:23:25 | INFO     | STEP 2: Preprocessing data...
+2025-12-03 12:23:25 | INFO     | ================================================================================
+2025-12-03 12:23:25 | INFO     | Preprocessing data...
+2025-12-03 12:23:25 | INFO     | Preprocessing completed
+2025-12-03 12:23:25 | INFO     | 
+================================================================================
+2025-12-03 12:23:25 | INFO     | STEP 3: Engineering features...
+2025-12-03 12:23:25 | INFO     | ================================================================================
+2025-12-03 12:23:25 | INFO     | Engineering features...
+2025-12-03 12:23:25 | INFO     | Starting sentiment analysis...
+2025-12-03 12:23:25 | INFO     | Downloading VADER lexicon...
+2025-12-03 12:23:25 | INFO     | Computing sentiment for 582,123 Trump tweets
+2025-12-03 12:24:08 | INFO     | Completed Trump sentiment analysis: mean=-0.0024
+2025-12-03 12:24:08 | INFO     | Computing sentiment for 468,044 Biden tweets
+2025-12-03 12:24:41 | INFO     | Completed Biden sentiment analysis: mean=0.1138
+2025-12-03 12:24:42 | INFO     | Feature engineering completed
+2025-12-03 12:24:42 | INFO     | 
+================================================================================
+2025-12-03 12:24:42 | INFO     | STEP 4: Computing statistics...
+2025-12-03 12:24:42 | INFO     | ================================================================================
+2025-12-03 12:24:42 | INFO     | Computing summary statistics...
+2025-12-03 12:24:42 | INFO     | Computing correlations...
+2025-12-03 12:24:42 | INFO     | Analyzing high engagement tweets...
+2025-12-03 12:24:43 | INFO     | 
+================================================================================
+2025-12-03 12:24:43 | INFO     | STEP 5: Extracting TF-IDF keywords...
+2025-12-03 12:24:43 | INFO     | ================================================================================
+2025-12-03 12:24:43 | INFO     | Extracting TF-IDF keywords...
+2025-12-03 12:24:43 | INFO     | Processing 582,123 Trump tweets
+2025-12-03 12:25:25 | INFO     | Processing 468,044 Biden tweets
+2025-12-03 12:25:58 | INFO     | TF-IDF extraction completed
+2025-12-03 12:25:58 | INFO     | Analyzing keyword frequencies...
+2025-12-03 12:25:58 | INFO     | Computing keyword enrichment...
+2025-12-03 12:25:58 | INFO     | 
+================================================================================
+2025-12-03 12:25:58 | INFO     | STEP 6: Creating visualizations...
+2025-12-03 12:25:58 | INFO     | ================================================================================
+2025-12-03 12:25:58 | INFO     | Creating visualizations...
+2025-12-03 12:25:59 | INFO     | Saved: result/EDA/01_sentiment_distribution.png
+2025-12-03 12:26:03 | INFO     | Saved: result/EDA/02_engagement_distribution.png
+2025-12-03 12:31:18 | INFO     | Saved: result/EDA/03_follower_count_distribution.png
+2025-12-03 12:31:20 | INFO     | Saved: result/EDA/04_tweet_length_distribution.png
+2025-12-03 12:31:22 | INFO     | Saved: result/EDA/05_correlation_heatmap.png
+2025-12-03 12:31:25 | INFO     | Saved: result/EDA/06_top_keywords_trump.png
+2025-12-03 12:31:27 | INFO     | Saved: result/EDA/07_top_keywords_biden.png
+2025-12-03 12:31:28 | INFO     | Saved: result/EDA/08_top_keywords_comparison.png
+2025-12-03 12:31:32 | INFO     | Saved: result/EDA/09_high_engagement_keywords.png
+2025-12-03 12:31:33 | INFO     | 
+================================================================================
+2025-12-03 12:31:33 | INFO     | STEP 7: Generating word clouds...
+2025-12-03 12:31:33 | INFO     | ================================================================================
+2025-12-03 12:31:33 | INFO     | Generating word clouds from full text...
+2025-12-03 12:32:15 | INFO     | Saved: result/EDA/10_wordclouds_all_tweets.png
+2025-12-03 12:32:31 | INFO     | Generating word clouds from TF-IDF keywords...
+2025-12-03 12:32:50 | INFO     | Saved: result/EDA/11_wordclouds_tfidf.png
+2025-12-03 12:32:53 | INFO     | 
+================================================================================
+2025-12-03 12:32:53 | INFO     | STEP 8: Exporting results...
+2025-12-03 12:32:53 | INFO     | ================================================================================
+2025-12-03 12:32:53 | INFO     | Exporting enhanced datasets...
+2025-12-03 12:33:00 | INFO     | Saved Trump features: result/EDA/trump_features.csv (582,123 rows)
+2025-12-03 12:33:05 | INFO     | Saved Biden features: result/EDA/joe_features.csv (468,044 rows)
+2025-12-03 12:33:05 | INFO     | 
+================================================================================
+2025-12-03 12:33:05 | INFO     | STEP 9: Generating text reports...
+2025-12-03 12:33:05 | INFO     | ================================================================================
+2025-12-03 12:33:05 | INFO     | Generating summary statistics report...
+2025-12-03 12:33:05 | INFO     | Saved: result/EDA/summary_statistics.txt
+2025-12-03 12:33:05 | INFO     | Generating correlation analysis report...
+2025-12-03 12:33:05 | INFO     | Saved: result/EDA/correlation_analysis.txt
+2025-12-03 12:33:05 | INFO     | Generating keyword analysis report...
+2025-12-03 12:33:05 | INFO     | Saved: result/EDA/tfidf_keywords_summary.txt
+2025-12-03 12:33:05 | INFO     | Generating high engagement analysis report...
+2025-12-03 12:33:05 | INFO     | Saved: result/EDA/high_engagement_analysis.txt
+2025-12-03 12:33:05 | INFO     | 
+All analysis steps completed successfully!
+2025-12-03 12:33:05 | INFO     | 
+================================================================================
+2025-12-03 12:33:05 | INFO     | ANALYSIS COMPLETE - Elapsed time: 584.73 seconds (9.75 minutes)
+2025-12-03 12:33:05 | INFO     | Results saved to: result/EDA
+2025-12-03 12:33:05 | INFO     | ================================================================================
+2025-12-03 12:33:05 | INFO     | 
+Generated 18 output files:
+2025-12-03 12:33:05 | INFO     |   01_sentiment_distribution.png            (    0.16 MB)
+2025-12-03 12:33:05 | INFO     |   02_engagement_distribution.png           (    0.11 MB)
+2025-12-03 12:33:05 | INFO     |   03_follower_count_distribution.png       (    0.14 MB)
+2025-12-03 12:33:05 | INFO     |   04_tweet_length_distribution.png         (    0.16 MB)
+2025-12-03 12:33:05 | INFO     |   05_correlation_heatmap.png               (    0.24 MB)
+2025-12-03 12:33:05 | INFO     |   06_top_keywords_trump.png                (    0.12 MB)
+2025-12-03 12:33:05 | INFO     |   07_top_keywords_biden.png                (    0.12 MB)
+2025-12-03 12:33:05 | INFO     |   08_top_keywords_comparison.png           (    0.20 MB)
+2025-12-03 12:33:05 | INFO     |   09_high_engagement_keywords.png          (    0.25 MB)
+2025-12-03 12:33:05 | INFO     |   10_wordclouds_all_tweets.png             (    4.09 MB)
+2025-12-03 12:33:05 | INFO     |   11_wordclouds_tfidf.png                  (    4.51 MB)
+2025-12-03 12:33:05 | INFO     |   correlation_analysis.txt                 (    0.00 MB)
+2025-12-03 12:33:05 | INFO     |   eda_execution.log                        (    0.01 MB)
+2025-12-03 12:33:05 | INFO     |   high_engagement_analysis.txt             (    0.01 MB)
+2025-12-03 12:33:05 | INFO     |   joe_features.csv                         (  238.29 MB)
+2025-12-03 12:33:05 | INFO     |   summary_statistics.txt                   (    0.00 MB)
+2025-12-03 12:33:05 | INFO     |   tfidf_keywords_summary.txt               (    0.00 MB)
+2025-12-03 12:33:05 | INFO     |   trump_features.csv                       (  302.29 MB)
