@@ -1,0 +1,48 @@
+================================================================================
+XGBoost Regression Model Evaluation - Trump
+================================================================================
+
+Regression Metrics:
+  RMSE (Root Mean Squared Error): 186.8117
+  MAE (Mean Absolute Error): 17.4043
+  R² Score: 0.3917
+
+Prediction Statistics:
+  Actual engagement - Mean: 11.28, Std: 239.53
+  Predicted engagement - Mean: 16.91, Std: 89.33
+  Min prediction: 8.68, Max prediction: 8969.47
+
+================================================================================
+TOP 30 MOST IMPORTANT FEATURES
+================================================================================
+
+ 1. user_prev_min_engagement                 : 0.049206
+ 2. line                                     : 0.041595
+ 3. thousands                                : 0.040506
+ 4. attention                                : 0.036293
+ 5. polls                                    : 0.030424
+ 6. did                                      : 0.029831
+ 7. joe                                      : 0.024966
+ 8. getting                                  : 0.022500
+ 9. user_prev_mean_engagement                : 0.022403
+10. user_prev_engagement                     : 0.020677
+11. user_followers_count                     : 0.019446
+12. america                                  : 0.019107
+13. told                                     : 0.016766
+14. user_prev_std_engagement                 : 0.016562
+15. going                                    : 0.016446
+16. language                                 : 0.015735
+17. left                                     : 0.012816
+18. user_prev_max_engagement                 : 0.012455
+19. millions                                 : 0.011965
+20. rally                                    : 0.011831
+21. event                                    : 0.011434
+22. federal                                  : 0.011411
+23. counting                                 : 0.010866
+24. govt                                     : 0.010841
+25. im                                       : 0.010521
+26. way                                      : 0.009841
+27. country                                  : 0.008568
+28. subscribe                                : 0.008499
+29. ahead                                    : 0.008369
+30. sentiment                                : 0.008122

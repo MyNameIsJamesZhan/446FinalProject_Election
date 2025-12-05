@@ -1,0 +1,127 @@
+================================================================================
+FEW-SHOT LLM ENGAGEMENT BIN PREDICTION EVALUATION
+================================================================================
+
+Model: gpt-4o-mini
+Candidate: Biden
+Test Samples: 150
+Date: 2025-12-04 03:36:40
+
+Overall Accuracy: 0.4200
+
+--- CLASSIFICATION REPORT ---
+              precision    recall  f1-score   support
+
+           0     0.6098    0.3788    0.4673        66
+        1-10     0.3913    0.5400    0.4538        50
+      11-100     0.2000    0.3077    0.2424        13
+    101-1000     0.3529    0.5455    0.4286        11
+       1000+     0.3333    0.1000    0.1538        10
+
+    accuracy                         0.4200       150
+   macro avg     0.3775    0.3744    0.3492       150
+weighted avg     0.4642    0.4200    0.4196       150
+
+
+--- CONFUSION MATRIX ---
+Rows: Actual bin, Columns: Predicted bin
+[[25 36  5  0  0]
+ [13 27  8  2  0]
+ [ 3  4  4  2  0]
+ [ 0  1  2  6  2]
+ [ 0  1  1  7  1]]
+
+--- PER-BIN ACCURACY ---
+  Bin 0 (0): 0.3788 (25/66)
+  Bin 1 (1-10): 0.5400 (27/50)
+  Bin 2 (11-100): 0.3077 (4/13)
+  Bin 3 (101-1000): 0.5455 (6/11)
+  Bin 4 (1000+): 0.1000 (1/10)
+
+--- TRAINING DATA DISTRIBUTION ---
+Train samples by bin:
+  Bin 0 (0): 195,797 (52.3%)
+  Bin 1 (1-10): 153,457 (41.0%)
+  Bin 2 (11-100): 20,674 (5.5%)
+  Bin 3 (101-1000): 4,017 (1.1%)
+  Bin 4 (1000+): 490 (0.1%)
+
+--- PARSING SUCCESS RATE ---
+Successfully Parsed: 149 / 150 (99.3%)
+Parse Errors: 1
+
+--- SAMPLE PREDICTIONS ---
+
+Example 1:
+  Tweet: joseph robinette biden, jr. aka 46...
+  Actual Bin: 0 (0) - 0.0 engagement
+  Predicted Bin: 0 (0)
+  Correct: ✓
+  Reasoning: 1. **User Influence**: The user @ClubRelaford has a relatively small follower count of 205, which significantly limits their reach. Generally, tweets ...
+
+Example 2:
+  Tweet: guv999 guv is a loving democrat fake news so ... guv is very short ..everything but.. 5th short burn...
+  Actual Bin: 1 (1-10) - 6.0 engagement
+  Predicted Bin: 1 (1-10)
+  Correct: ✓
+  Reasoning: In analyzing the tweet from the user @gassin123Charts, a few factors play crucial roles in predicting engagement. 
+
+1. **User Information**: The user ...
+
+Example 3:
+  Tweet: accus dagression sexuelle....
+  Actual Bin: 1 (1-10) - 3.0 engagement
+  Predicted Bin: 1 (1-10)
+  Correct: ✓
+  Reasoning: 1. **User Influence**: The user "@regardsurmonde" has only 356 followers, which is relatively low compared to higher engagement examples. Users with f...
+
+Example 4:
+  Tweet: is the winner. declares winner so can we. biden is obviously the winner. republicans are cheating th...
+  Actual Bin: 0 (0) - 0.0 engagement
+  Predicted Bin: 0 (0)
+  Correct: ✓
+  Reasoning: The user @bullshtbaby has only 1 follower, indicating very limited reach and influence. This is a crucial factor because higher follower counts typica...
+
+Example 5:
+  Tweet: joe hua, so hua !!...
+  Actual Bin: 0 (0) - 0.0 engagement
+  Predicted Bin: 0 (0)
+  Correct: ✓
+  Reasoning: Analyzing the user information, the user @singh_abhi1612 has a low follower count of 33, which significantly limits their potential reach. The tweet c...
+
+Example 6:
+  Tweet: presidential candidate, did not rule out the possibility of future coronavirus lockdowns if elected ...
+  Actual Bin: 3 (101-1000) - 133.0 engagement
+  Predicted Bin: 3 (101-1000)
+  Correct: ✓
+  Reasoning: 1. **User Influence**: The user @DoctorJanette has a notable follower count of 12,822. This suggests a relatively decent reach compared to many other ...
+
+Example 7:
+  Tweet: the 90minute affair is divided into six 15minutes segments where each candidate addresses six differ...
+  Actual Bin: 0 (0) - 0.0 engagement
+  Predicted Bin: 1 (1-10)
+  Correct: ✗
+  Reasoning: 1. **User Influence**: The user @Opoyis has 9,052 followers, which suggests a reasonable reach. While this is not as influential as higher follower co...
+
+Example 8:
+  Tweet: guest contributor can section 1031 exchanges survive a part two?...
+  Actual Bin: 1 (1-10) - 2.0 engagement
+  Predicted Bin: 1 (1-10)
+  Correct: ✓
+  Reasoning: 1. **User Information**: The user, @TheDIWire, has 924 followers, which is relatively low and indicates limited reach. This will likely limit potentia...
+
+Example 9:
+  Tweet: memo for...
+  Actual Bin: 1 (1-10) - 1.0 engagement
+  Predicted Bin: 0 (0)
+  Correct: ✗
+  Reasoning: 1. User Influence: The user, @BHPanimalwatch, has 6,956 followers, which gives them a reasonable reach compared to smaller accounts, but is nowhere ne...
+
+Example 10:
+  Tweet: friday . . it never gets old! thanks for the luv....
+  Actual Bin: 0 (0) - 0.0 engagement
+  Predicted Bin: 1 (1-10)
+  Correct: ✗
+  Reasoning: The user @IAMLUVbyV is a clothing brand with a very modest follower count of 18, which typically suggests limited reach and influence. This low follow...
+
+================================================================================

@@ -1,0 +1,57 @@
+Test Accuracy: 0.4933
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0     0.6453    0.6544    0.6498     48949
+           1     0.4804    0.2951    0.3656     38364
+           2     0.1409    0.4405    0.2135      5169
+           3     0.1348    0.5005    0.2124      1005
+           4     0.0863    0.3607    0.1392       122
+
+    accuracy                         0.4933     93609
+   macro avg     0.2975    0.4502    0.3161     93609
+weighted avg     0.5437    0.4933    0.5039     93609
+
+
+Confusion Matrix:
+[[32031 11306  5126   464    22]
+ [17034 11322  8441  1452   115]
+ [  526   891  2277  1262   213]
+ [   38    44   304   503   116]
+ [    5     6    16    51    44]]
+
+================================================================================
+TOP 30 MOST IMPORTANT FEATURES
+================================================================================
+
+ 1. approval                                 : 0.004857
+ 2. true colors                              : 0.003892
+ 3. bold                                     : 0.003493
+ 4. image                                    : 0.002819
+ 5. lawsuit                                  : 0.002798
+ 6. hatred                                   : 0.002747
+ 7. user_followers_count                     : 0.002549
+ 8. says people                              : 0.002456
+ 9. carefully                                : 0.002139
+10. hes gone                                 : 0.001913
+11. timeline                                 : 0.001899
+12. fearful                                  : 0.001800
+13. filed                                    : 0.001788
+14. president trump                          : 0.001784
+15. tf                                       : 0.001757
+16. regime                                   : 0.001755
+17. drove                                    : 0.001735
+18. shadow                                   : 0.001734
+19. credibility                              : 0.001728
+20. loud                                     : 0.001713
+21. president president                      : 0.001707
+22. laughs                                   : 0.001706
+23. neo                                      : 0.001692
+24. nightmare                                : 0.001690
+25. council                                  : 0.001679
+26. killing                                  : 0.001659
+27. financially                              : 0.001658
+28. trump presidency                         : 0.001653
+29. grandfather                              : 0.001652
+30. portland                                 : 0.001609

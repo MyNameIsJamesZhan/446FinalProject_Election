@@ -1,0 +1,122 @@
+=== SYSTEM PROMPT ===
+You are an expert social media analyst specializing in predicting tweet engagement during the 2020 US Presidential Election. Your task is to predict the ENGAGEMENT LEVEL (not exact numbers) that a tweet will receive based on:
+
+1. User information (name, description, follower count)
+2. Tweet metadata (day of week, time of day)
+3. Tweet content (cleaned text)
+
+ENGAGEMENT LEVEL is the sum of likes and retweets, categorized into bins:
+- Bin 0: 0 engagements (zero engagement)
+- Bin 1: 1-10 engagements (very low engagement)
+- Bin 2: 11-100 engagements (low engagement)
+- Bin 3: 101-1000 engagements (moderate engagement)
+- Bin 4: 1000+ engagements (high engagement)
+
+Analyze these factors carefully and provide reasoned predictions.
+
+Output Format (strictly follow):
+REASONING: [Your step-by-step analysis considering user influence, content quality, timing, and patterns from examples]
+PREDICTION: bin=X
+
+Where X is 0, 1, 2, 3, or 4.
+
+Guidelines:
+- Consider user influence (follower count correlates with reach)
+- Tweet content quality and emotional resonance matter
+- Timing affects visibility (weekday/time patterns)
+- Most tweets have ZERO or VERY LOW engagement (bins 0-1)
+- High engagement (bins 3-4) is rare and requires significant reach or viral content
+- Base predictions on patterns from examples
+
+TRAINING DATA DISTRIBUTION (for context, not a prior to copy blindly):
+  Bin 0 (0): 195,797 (52.3%)
+  Bin 1 (1-10): 153,457 (41.0%)
+  Bin 2 (11-100): 20,674 (5.5%)
+  Bin 3 (101-1000): 4,017 (1.1%)
+  Bin 4 (1000+): 490 (0.1%)
+
+=== FEW-SHOT EXAMPLES ===
+
+--- Example 1 ---
+User: @bigbrickbuilds
+Description: Big Brick Builds
+Followers: 22
+Posted: Sunday 14:00
+Tweet: "lil biden. were in the home stretch now two days until election day!"
+Actual Engagement: 0 total (likes + retweets)
+Engagement Bin: 0 (0)
+--- Example 2 ---
+User: @AntichristAlive
+Description: #EXGOP #Resistance #VeteransResistSquadron #VASucks #PoliticallyIncorrect #Parody #FloridaMMJ #MarijuanaReviews #MMJ #MedicalMarijuana #OneLove
+Followers: 4,715
+Posted: Wednesday 18:00
+Tweet: "we win is in! and we need the senate! so dont ignore the down ballot stuff."
+Actual Engagement: 3 total (likes + retweets)
+Engagement Bin: 1 (1-10)
+--- Example 3 ---
+User: @Antiwarcom
+Description: 24 years of Non-interventionism  #WhyIamAntiwar #PeaceNow #FreeChelsea
+Followers: 46,002
+Posted: Sunday 20:00
+Tweet: "the foreign policy history of joe biden maj. danny sjursen ret. joins chris henri henriksen"
+Actual Engagement: 18 total (likes + retweets)
+Engagement Bin: 2 (11-100)
+--- Example 4 ---
+User: @GrandpaSnarky
+Description: Dog lover. writer. #Indivisible activist, #LGBTQAlly #BLM #Resistance #Resist #FBR No bio, no follow. NO DMs. Pls follow my @AndyAccioli get FB. #FBPE
+Followers: 48,490
+Posted: Sunday 14:00
+Tweet: "trump tax hikes will hit this year after the election for low and middle income americans. this was hidden in his 2017 tax cut bill. dont worry, big biz and gazillionaires, your cuts wont be touched...unless biden wins on tuesday."
+Actual Engagement: 289 total (likes + retweets)
+Engagement Bin: 3 (101-1000)
+--- Example 5 ---
+User: @GrogsGamut
+Description: Columnist on economics and politics for Guardian Australia
+Followers: 83,099
+Posted: Saturday 03:00
+Tweet: "oh god, this is so good to hear. an actual adult speaking like one. someone caring about others."
+Actual Engagement: 2393 total (likes + retweets)
+Engagement Bin: 4 (1000+)
+--- Example 6 ---
+User: @chasbottom
+Description: Hydrologic/Hydraulic Engineering/ Water Resources  Consultant.....
+The problem with communication is the illusion that it has taken place
+Followers: 3,168
+Posted: Sunday 18:00
+Tweet: "the sage of south bend says he amp have discussed locking down the nation again."
+Actual Engagement: 4 total (likes + retweets)
+Engagement Bin: 1 (1-10)
+--- Example 7 ---
+User: @EyeH8Trump
+Description: #Ω #FBR #ITMFA Proud liberal, LGBTQ-Ally Anti-Trump Resister Trump Will ALWAYS Be Impeached If I Don’t Follow Back DM ME! #MoscowMitch IS a #LIAR & a #HYPOCRITE
+Followers: 2,217
+Posted: Friday 02:00
+Tweet: "we know why youre panicking, amp trying to claim victory prematurely you know youre going to ifwhen is sworn in. its fun to imagine you squirming."
+Actual Engagement: 3 total (likes + retweets)
+Engagement Bin: 1 (1-10)
+--- Example 8 ---
+User: @juststuff4all
+Description: Welcome to my page. I have a little of everything. I hope you enjoy.
+Followers: 6,559
+Posted: Thursday 21:00
+Tweet: "fox news host tucker carlsons hunter documents reportedly located via"
+Actual Engagement: 0 total (likes + retweets)
+Engagement Bin: 0 (0)
+--- Example 9 ---
+User: @RajMeister
+Description: Raj Meister is about Alternative Media, where we bring you inspirational & motivational News/Stories. https://t.co/TaqnqEl0JP
+
+https://t.co/CIcTGcFNbi
+Followers: 1,385
+Posted: Sunday 11:00
+Tweet: "if you think isnt the youre right! every year always determine wholl be running president is normal, its nothing new"
+Actual Engagement: 0 total (likes + retweets)
+Engagement Bin: 0 (0)
+--- Example 10 ---
+User: @JagsterTrading
+Description: Critical thinker and systematic trend-following analysis for trading #Cryptos, indices, commods, + #ASX #stonks. NOT FINANCIAL ADVICE. Own #BTC #ETH #LINK #LTC
+Followers: 1,403
+Posted: Sunday 02:00
+Tweet: "expecting something for"
+Actual Engagement: 0 total (likes + retweets)
+Engagement Bin: 0 (0)

@@ -1,0 +1,134 @@
+================================================================================
+USER-LEVEL FEW-SHOT LLM ENGAGEMENT BIN PREDICTION EVALUATION
+================================================================================
+
+Model: gpt-4o-mini
+Candidate: Trump
+Test Samples: 250
+Date: 2025-12-04 23:29:27
+
+Overall Accuracy: 0.5600
+
+--- CLASSIFICATION REPORT ---
+              precision    recall  f1-score   support
+
+           0     0.7451    0.5938    0.6609       128
+        1-10     0.4404    0.5783    0.5000        83
+      11-100     0.3333    0.3750    0.3529        16
+    101-1000     0.4286    0.2308    0.3000        13
+       1000+     0.5000    0.7000    0.5833        10
+
+    accuracy                         0.5600       250
+   macro avg     0.4895    0.4956    0.4794       250
+weighted avg     0.5913    0.5600    0.5659       250
+
+
+--- CONFUSION MATRIX ---
+Rows: Actual bin, Columns: Predicted bin
+[[76 51  1  0  0]
+ [26 48  8  1  0]
+ [ 0  9  6  1  0]
+ [ 0  0  3  3  7]
+ [ 0  1  0  2  7]]
+
+--- PER-BIN ACCURACY ---
+  Bin 0 (0): 0.5938 (76/128)
+  Bin 1 (1-10): 0.5783 (48/83)
+  Bin 2 (11-100): 0.3750 (6/16)
+  Bin 3 (101-1000): 0.2308 (3/13)
+  Bin 4 (1000+): 0.7000 (7/10)
+
+--- TRAINING DATA DISTRIBUTION ---
+Train samples by bin:
+  Bin 0 (0): 159,616 (56.9%)
+  Bin 1 (1-10): 104,723 (37.3%)
+  Bin 2 (11-100): 12,986 (4.6%)
+  Bin 3 (101-1000): 2,730 (1.0%)
+  Bin 4 (1000+): 339 (0.1%)
+
+--- PARSING SUCCESS RATE ---
+Successfully Parsed: 249 / 250 (99.6%)
+Parse Errors: 1
+
+--- SAMPLE PREDICTIONS ---
+
+Example 1:
+  Tweet: those with money invested in the companies that have spent years destroying our societies may wish t...
+  Actual Bin: 2 (11-100) - 16.0 engagement
+  Predicted Bin: 2 (11-100)
+  Correct: ✓
+  Reasoning: To predict the engagement level for @VinnieSullivan_, we need to analyze several factors. 
+
+1. **User Information**: @VinnieSullivan_ has a follower c...
+
+Example 2:
+  Tweet: is not going to make a concession speech. he will not be graceful. he will not be dignified. he will...
+  Actual Bin: 0 (0) - 0.0 engagement
+  Predicted Bin: 1 (1-10)
+  Correct: ✗
+  Reasoning: To analyze the engagement prediction for the user @ObamAmerican48, we need to evaluate various factors:
+
+1. **User Influence**: The user has a followe...
+
+Example 3:
+  Tweet: another super spreader of covid19! no patriots! patriots wear a mask, keep social distance to protec...
+  Actual Bin: 0 (0) - 0.0 engagement
+  Predicted Bin: 0 (0)
+  Correct: ✓
+  Reasoning: The user in question, @photoartbygk, has only 100 followers and has not demonstrated any historical engagement, with a mean engagement of 0.0 from the...
+
+Example 4:
+  Tweet: i dont make money from china, russia and ukraine. you do....
+  Actual Bin: 0 (0) - 0.0 engagement
+  Predicted Bin: 0 (0)
+  Correct: ✓
+  Reasoning: Let's analyze the provided tweet and user information step-by-step to predict the engagement level.
+
+1. **User Information**:
+   - The user, @mavo1210...
+
+Example 5:
+  Tweet: even is contradicting s arguments. ridiculous. 45 is an embarrassment to the . you sound like in ....
+  Actual Bin: 0 (0) - 0.0 engagement
+  Predicted Bin: 0 (0)
+  Correct: ✓
+  Reasoning: 1. **User Influence**: The user @paralleltexts has a follower count of 362, which allows for a moderate reach compared to averages. However, the follo...
+
+Example 6:
+  Tweet: unless both the popular and the by a significant margin, could well attempt to directly or indirectl...
+  Actual Bin: 1 (1-10) - 1.0 engagement
+  Predicted Bin: 0 (0)
+  Correct: ✗
+  Reasoning: The user @wetheworldmagz has a relatively low follower count of 17, which significantly limits the potential reach of their tweets. This small audienc...
+
+Example 7:
+  Tweet: can trump come back to new york??...
+  Actual Bin: 0 (0) - 0.0 engagement
+  Predicted Bin: 1 (1-10)
+  Correct: ✗
+  Reasoning: 1. **User Influence**: The user, @DisneyLife91, has a very low follower count of 22, which significantly limits their tweet's potential reach. Engagem...
+
+Example 8:
+  Tweet: democrats are corrupt, thats why they hate and they have conditioned you with lies about him, becaus...
+  Actual Bin: 1 (1-10) - 2.0 engagement
+  Predicted Bin: 1 (1-10)
+  Correct: ✓
+  Reasoning: Let's break down the factors for predicting the engagement level for the tweet from @SkidBoots22. 
+
+1. **User Information**: The user has 528 follower...
+
+Example 9:
+  Tweet: will be i thought they did? thinks youre all idiots why do you believe this con artist?...
+  Actual Bin: 0 (0) - 0.0 engagement
+  Predicted Bin: 0 (0)
+  Correct: ✓
+  Reasoning: 1. User Influence: The user, @PJamas1212, has only 9 followers, which significantly limits their potential reach and engagement. Generally, higher fol...
+
+Example 10:
+  Tweet: lol calls celebrating ousting outside the chaos...
+  Actual Bin: 0 (0) - 0.0 engagement
+  Predicted Bin: 0 (0)
+  Correct: ✓
+  Reasoning: 1. **User Influence**: The user @RaiseThings has a follower count of 60, which is quite low. This indicates limited reach, and generally, users with f...
+
+================================================================================

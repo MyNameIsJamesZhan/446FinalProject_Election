@@ -1,0 +1,48 @@
+================================================================================
+XGBoost Regression Model Evaluation - Biden
+================================================================================
+
+Regression Metrics:
+  RMSE (Root Mean Squared Error): 488.5803
+  MAE (Mean Absolute Error): 53.5843
+  R² Score: 0.1961
+
+Prediction Statistics:
+  Actual engagement - Mean: 18.01, Std: 544.92
+  Predicted engagement - Mean: 48.20, Std: 115.64
+  Min prediction: 38.56, Max prediction: 8795.47
+
+================================================================================
+TOP 30 MOST IMPORTANT FEATURES
+================================================================================
+
+ 1. smile                                    : 0.068610
+ 2. bless                                    : 0.067034
+ 3. amp hes                                  : 0.064916
+ 4. audience                                 : 0.064384
+ 5. began                                    : 0.063273
+ 6. amp                                      : 0.062683
+ 7. heart                                    : 0.061882
+ 8. hopefully                                : 0.058172
+ 9. vision                                   : 0.055898
+10. cowards                                  : 0.054330
+11. exposing                                 : 0.053370
+12. enabling                                 : 0.038163
+13. effort                                   : 0.037871
+14. join                                     : 0.032222
+15. thank                                    : 0.022311
+16. trend                                    : 0.019465
+17. user_prev_min_engagement                 : 0.017833
+18. criminal                                 : 0.014228
+19. tweet                                    : 0.012641
+20. word_count                               : 0.009068
+21. user_prev_max_engagement                 : 0.008735
+22. user_followers_count                     : 0.006861
+23. user_n_prev_tweets                       : 0.006606
+24. racist                                   : 0.005991
+25. denies                                   : 0.005285
+26. kills                                    : 0.004927
+27. user_prev_mean_word_count                : 0.004837
+28. hates                                    : 0.004692
+29. user_prev_std_engagement                 : 0.004621
+30. user_prev_engagement                     : 0.004085

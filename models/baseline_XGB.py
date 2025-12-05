@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
 """
 XGBoost Baseline Model Training Script
-Converts XGB_baseline.ipynb into a production-ready Python script.
+Production-ready script with proper train/val/test splitting to prevent data leakage.
 
 This script:
 1. Loads Trump and Biden tweet features
-2. Creates TF-IDF embeddings
-3. Trains XGBoost classifiers for engagement prediction
-4. Evaluates models and saves results
-5. Saves trained models and vectorizer
+2. Splits data into train/val/test FIRST (prevents data leakage)
+3. Fits TF-IDF vectorizer on TRAINING data only
+4. Trains XGBoost classifiers for engagement prediction
+5. Evaluates models and saves results
+6. Saves trained models and vectorizer
+
+Key Fix: TF-IDF is now fitted on training data only, preventing vocabulary
+leakage from validation/test sets.
 
 Usage:
     conda activate py312
@@ -18,17 +22,25 @@ Usage:
 import os
 import warnings
 import numpy as np
-import pandas as pd
 import matplotlib.pyplot as plt
-import seaborn as sns
 import joblib
 
-from scipy.sparse import hstack, csr_matrix
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.model_selection import train_test_split
 from sklearn.utils import compute_sample_weight
 from sklearn.metrics import classification_report, confusion_matrix, accuracy_score
 from xgboost import XGBClassifier
+
+# Import utility functions
+from utility import (
+    load_data,
+    split_data,
+    create_tfidf_vectorizer,
+    apply_tfidf_transform,
+    prepare_features,
+    print_split_summary,
+    print_feature_summary,
+    downsample_sparse,
+    apply_downsampling
+)
 
 # Suppress warnings for cleaner output
 warnings.filterwarnings('ignore')
@@ -38,323 +50,15 @@ RANDOM_STATE = 42
 np.random.seed(RANDOM_STATE)
 
 
-def load_data():
-    """
-    Load Trump and Biden feature CSV files.
-
-    Returns:
-        tuple: (trump_df, joe_df) - DataFrames with tweet features
-    """
-    print("=" * 80)
-    print("LOADING DATA")
-    print("=" * 80)
-
-    trump_path = 'dataset/trump_features.csv'
-    joe_path = 'dataset/joe_features.csv'
-
-    # Check if files exist
-    if not os.path.exists(trump_path):
-        raise FileNotFoundError(f"Trump features file not found: {trump_path}")
-    if not os.path.exists(joe_path):
-        raise FileNotFoundError(f"Biden features file not found: {joe_path}")
-
-    print(f"Loading Trump features from {trump_path}...")
-    trump_df = pd.read_csv(trump_path)
-    print(f"  Loaded {len(trump_df):,} tweets with {len(trump_df.columns)} columns")
-
-    print(f"\nLoading Biden features from {joe_path}...")
-    joe_df = pd.read_csv(joe_path)
-    print(f"  Loaded {len(joe_df):,} tweets with {len(joe_df.columns)} columns")
-
-    print(f"\n✓ Data loading completed\n")
-
-    return trump_df, joe_df
-
-
-def create_tfidf_features(trump_df, joe_df):
-    """
-    Create TF-IDF embeddings from cleaned tweet text.
-
-    Args:
-        trump_df: DataFrame with Trump tweets (must have 'cleaned_tweet' column)
-        joe_df: DataFrame with Biden tweets (must have 'cleaned_tweet' column)
-
-    Returns:
-        tuple: (trump_tfidf, joe_tfidf, vectorizer)
-    """
-    print("=" * 80)
-    print("TF-IDF EMBEDDING FOR CLEANED_TWEET")
-    print("=" * 80)
-
-    # Initialize TF-IDF vectorizer
-    tfidf_vectorizer = TfidfVectorizer(
-        max_features=5000,
-        ngram_range=(1, 2),
-        stop_words='english',
-        min_df=20,
-        max_df=0.1,
-        sublinear_tf=True
-    )
-
-    print("Configuration:")
-    print("  Max features: 5000")
-    print("  N-gram range: (1, 2)")
-    print("  Stop words: english")
-    print("  Min df: 20")
-    print("  Max df: 0.1")
-    print("  Sublinear tf: True\n")
-
-    # Fit on Trump tweets and transform
-    print(f"Processing Trump tweets ({len(trump_df):,} tweets)...")
-    trump_tfidf = tfidf_vectorizer.fit_transform(trump_df['cleaned_tweet'].astype(str))
-    print(f"  Trump TF-IDF shape: {trump_tfidf.shape}")
-    print(f"  Matrix type: {type(trump_tfidf)}")
-    print(f"  Sparsity: {(1 - trump_tfidf.nnz / (trump_tfidf.shape[0] * trump_tfidf.shape[1])) * 100:.2f}%")
-    print(f"  Memory (MB): {(trump_tfidf.data.nbytes + trump_tfidf.indices.nbytes + trump_tfidf.indptr.nbytes) / 1e6:.2f}")
-
-    # Transform Biden tweets using same vocabulary
-    print(f"\nProcessing Biden tweets ({len(joe_df):,} tweets)...")
-    joe_tfidf = tfidf_vectorizer.transform(joe_df['cleaned_tweet'].astype(str))
-    print(f"  Biden TF-IDF shape: {joe_tfidf.shape}")
-    print(f"  Matrix type: {type(joe_tfidf)}")
-    print(f"  Sparsity: {(1 - joe_tfidf.nnz / (joe_tfidf.shape[0] * joe_tfidf.shape[1])) * 100:.2f}%")
-    print(f"  Memory (MB): {(joe_tfidf.data.nbytes + joe_tfidf.indices.nbytes + joe_tfidf.indptr.nbytes) / 1e6:.2f}")
-
-    print(f"\n✓ TF-IDF embeddings created as sparse CSR matrices")
-    print(f"  Vocabulary size: {len(tfidf_vectorizer.vocabulary_)}\n")
-
-    return trump_tfidf, joe_tfidf, tfidf_vectorizer
-
-
-def combine_features(tfidf_matrix, numeric_df, numeric_cols):
-    """
-    Combine TF-IDF features with numeric features.
-
-    Args:
-        tfidf_matrix: Sparse TF-IDF matrix
-        numeric_df: DataFrame with numeric columns
-        numeric_cols: List of column names to extract
-
-    Returns:
-        scipy.sparse matrix: Combined features
-    """
-    numeric_features = numeric_df[numeric_cols].values
-    combined = hstack([tfidf_matrix, numeric_features]).astype(np.float32)
-    return combined
-
-
-def prepare_features(trump_df, joe_df, trump_tfidf, joe_tfidf):
-    """
-    Prepare final feature matrices by combining TF-IDF with numeric features.
-
-    Args:
-        trump_df: Trump DataFrame
-        joe_df: Biden DataFrame
-        trump_tfidf: Trump TF-IDF matrix
-        joe_tfidf: Biden TF-IDF matrix
-
-    Returns:
-        tuple: (X_trump, y_trump, X_joe, y_joe)
-    """
-    print("=" * 80)
-    print("FEATURE-LABEL SPLIT")
-    print("=" * 80)
-
-    # Define numeric features to keep
-    numeric_cols = ['user_followers_count', 'sentiment', 'word_count']
-
-    # Extract labels
-    print("Extracting labels...")
-    y_trump = trump_df['engagement_bin_numeric'].values
-    y_joe = joe_df['engagement_bin_numeric'].values
-
-    print(f"  Trump labels shape: {y_trump.shape}")
-    print(f"  Biden labels shape: {y_joe.shape}")
-
-    # Combine TF-IDF + numeric features
-    print("\nCombining TF-IDF features with numeric features...")
-    X_trump = combine_features(trump_tfidf, trump_df, numeric_cols)
-    X_joe = combine_features(joe_tfidf, joe_df, numeric_cols)
-
-    print(f"  Trump features (combined) shape: {X_trump.shape}")
-    print(f"  Biden features (combined) shape: {X_joe.shape}")
-    print(f"  Matrix type: {type(X_trump)}")
-    print(f"  Sparsity: {(1 - X_trump.nnz / (X_trump.shape[0] * X_trump.shape[1])) * 100:.2f}%")
-
-    print(f"\n✓ Feature-label split completed")
-
-    # Display label distributions
-    print(f"\nTrump label distribution:")
-    for label, count in zip(*np.unique(y_trump, return_counts=True)):
-        print(f"  Class {label}: {count:,} ({count/len(y_trump)*100:.2f}%)")
-
-    print(f"\nBiden label distribution:")
-    for label, count in zip(*np.unique(y_joe, return_counts=True)):
-        print(f"  Class {label}: {count:,} ({count/len(y_joe)*100:.2f}%)")
-
-    print()
-
-    return X_trump, y_trump, X_joe, y_joe
-
-
-def split_train_test(X, y, test_size=0.2, random_state=42, name=""):
-    """
-    Split data into train and test sets with stratification.
-
-    Args:
-        X: Feature matrix
-        y: Labels
-        test_size: Fraction for test set
-        random_state: Random seed
-        name: Dataset name for logging
-
-    Returns:
-        tuple: (X_train, X_test, y_train, y_test)
-    """
-    print(f"Splitting {name} dataset...")
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y,
-        test_size=test_size,
-        random_state=random_state,
-        stratify=y
-    )
-
-    print(f"  Train: {X_train.shape[0]:,} samples")
-    print(f"  Test:  {X_test.shape[0]:,} samples")
-
-    return X_train, X_test, y_train, y_test
-
-
-def split_train_val(X_train, y_train, val_size=0.05, random_state=42, name=""):
-    """
-    Split training data into train and validation sets.
-
-    Args:
-        X_train: Training features
-        y_train: Training labels
-        val_size: Fraction for validation set
-        random_state: Random seed
-        name: Dataset name for logging
-
-    Returns:
-        tuple: (X_train_new, X_val, y_train_new, y_val)
-    """
-    print(f"Splitting {name} training data into train and validation...")
-    X_train_new, X_val, y_train_new, y_val = train_test_split(
-        X_train, y_train,
-        test_size=val_size,
-        random_state=random_state,
-        stratify=y_train
-    )
-
-    print(f"  Train: {X_train_new.shape[0]:,} samples")
-    print(f"  Val:   {X_val.shape[0]:,} samples")
-
-    return X_train_new, X_val, y_train_new, y_val
-
-
-def downsample_sparse(X, y, drop_label_values=[0, 1], drop_frac=0.8, random_state=42):
-    """
-    Downsample specific classes from sparse matrix.
-
-    Args:
-        X: Sparse feature matrix
-        y: Labels
-        drop_label_values: List of label values to downsample
-        drop_frac: Fraction to drop (0.8 = keep 20%)
-        random_state: Random seed
-
-    Returns:
-        tuple: (X_downsampled, y_downsampled, keep_indices)
-    """
-    np.random.seed(random_state)
-
-    keep_indices = []
-
-    for label in np.unique(y):
-        label_indices = np.where(y == label)[0]
-
-        if label in drop_label_values:
-            # Downsample this class
-            keep_frac = 1 - drop_frac
-            keep_n = int(len(label_indices) * keep_frac)
-            keep_n = max(1, keep_n)  # Keep at least 1 sample
-
-            kept_indices = np.random.choice(label_indices, size=keep_n, replace=False)
-            keep_indices.extend(kept_indices)
-        else:
-            # Keep all samples from this class
-            keep_indices.extend(label_indices)
-
-    # Sort indices to maintain order
-    keep_indices = sorted(keep_indices)
-
-    return X[keep_indices], y[keep_indices], keep_indices
-
-
-def apply_downsampling(X_trump_train, y_trump_train, X_joe_train, y_joe_train):
-    """
-    Apply downsampling to training data only.
-
-    Args:
-        X_trump_train: Trump training features
-        y_trump_train: Trump training labels
-        X_joe_train: Biden training features
-        y_joe_train: Biden training labels
-
-    Returns:
-        tuple: (X_trump_train_final, y_trump_train_final, X_joe_train_final, y_joe_train_final)
-    """
-    print("=" * 80)
-    print("DOWNSAMPLING TRAINING DATA (keeping 20% of class 0 and 1)")
-    print("=" * 80)
-
-    print("\nBEFORE DOWNSAMPLING:")
-    print("\nTrump training set:")
-    for label, count in zip(*np.unique(y_trump_train, return_counts=True)):
-        print(f"  Class {label}: {count:,} ({count/len(y_trump_train)*100:.2f}%)")
-    print(f"  Total: {len(y_trump_train):,}")
-
-    print("\nBiden training set:")
-    for label, count in zip(*np.unique(y_joe_train, return_counts=True)):
-        print(f"  Class {label}: {count:,} ({count/len(y_joe_train)*100:.2f}%)")
-    print(f"  Total: {len(y_joe_train):,}")
-
-    # Downsample Trump training data
-    print("\n" + "=" * 80)
-    print("Downsampling Trump training data...")
-    X_trump_train_final, y_trump_train_final, _ = downsample_sparse(
-        X_trump_train, y_trump_train,
-        drop_label_values=[0, 1],
-        drop_frac=0.8,
-        random_state=42
-    )
-
-    # Downsample Biden training data
-    print("Downsampling Biden training data...")
-    X_joe_train_final, y_joe_train_final, _ = downsample_sparse(
-        X_joe_train, y_joe_train,
-        drop_label_values=[0, 1],
-        drop_frac=0.8,
-        random_state=42
-    )
-
-    # Show distribution after downsampling
-    print("\n" + "=" * 80)
-    print("AFTER DOWNSAMPLING:")
-    print("\nTrump training set:")
-    for label, count in zip(*np.unique(y_trump_train_final, return_counts=True)):
-        print(f"  Class {label}: {count:,} ({count/len(y_trump_train_final)*100:.2f}%)")
-    print(f"  Total: {len(y_trump_train_final):,}")
-
-    print("\nBiden training set:")
-    for label, count in zip(*np.unique(y_joe_train_final, return_counts=True)):
-        print(f"  Class {label}: {count:,} ({count/len(y_joe_train_final)*100:.2f}%)")
-    print(f"  Total: {len(y_joe_train_final):,}")
-
-    print(f"\n✓ Downsampling completed\n")
-
-    return X_trump_train_final, y_trump_train_final, X_joe_train_final, y_joe_train_final
+# Old functions removed - now in utility.py:
+# - load_data()
+# - create_tfidf_features()
+# - prepare_features()
+# - split_train_test()
+# - split_train_val()
+# - combine_features()
+# - downsample_sparse()  (moved to utility.py - fixes COO matrix indexing error)
+# - apply_downsampling()  (moved to utility.py)
 
 
 def compute_sample_weights(y_train, name=""):
@@ -404,31 +108,44 @@ def train_xgboost_model(X_train, y_train, X_val, y_val, sample_weight, candidate
 
     # Initialize XGBoost classifier
     print("\nInitializing XGBoost model...")
+  
+
     model = XGBClassifier(
         objective='multi:softprob',
         num_class=5,
         eval_metric='mlogloss',
         tree_method='hist',
-        n_estimators=2000,
-        learning_rate=0.05,
-        max_depth=8,
-        min_child_weight=5,
-        subsample=0.8,
-        colsample_bytree=0.8,
-        reg_lambda=1.0,
-        reg_alpha=1.0,
+        n_estimators=2000,              # Increased (early stopping will prevent overfitting)
+        learning_rate=0.02,              # Lower for better convergence
+        max_depth=6,                     # Shallower trees for sparse features
+        min_child_weight=3,              # Reduced to allow minority classes
+        subsample=0.8,                   # Keep 80% row sampling
+        colsample_bytree=0.6,            # More aggressive feature sampling (5003 features!)
+        colsample_bylevel=0.7,           # Additional sampling per level
+        gamma=0.1,                       # Minimum loss reduction (helps imbalanced classes)
+        reg_lambda=2.0,                  # Stronger L2 regularization
+        reg_alpha=0.5,                   # L1 for feature selection in sparse space
         n_jobs=-1,
         random_state=42,
-        early_stopping_rounds=20
+        early_stopping_rounds=50,        # Increased patience
+        importance_type='gain'           # Use 'gain' for feature importance
     )
 
     print("Model configuration:")
     print("  Objective: multi:softprob (5 classes)")
-    print("  Max estimators: 2000")
-    print("  Learning rate: 0.05")
-    print("  Max depth: 8")
-    print("  Early stopping: 20 rounds")
+    print("  Max estimators: 3000 (with early stopping)")
+    print("  Learning rate: 0.03")
+    print("  Max depth: 6")
+    print("  Min child weight: 3")
+    print("  Subsample: 0.8")
+    print("  Colsample bytree: 0.6")
+    print("  Colsample bylevel: 0.7")
+    print("  Gamma: 0.1")
+    print("  L1 regularization (alpha): 0.5")
+    print("  L2 regularization (lambda): 2.0")
+    print("  Early stopping: 30 rounds")
     print("  Tree method: hist")
+    print("  Importance type: gain")
 
     print("\nTraining model with early stopping...")
     print("=" * 80)
@@ -450,18 +167,19 @@ def train_xgboost_model(X_train, y_train, X_val, y_val, sample_weight, candidate
     return model
 
 
-def evaluate_model(model, X_test, y_test, candidate_name):
+def evaluate_model(model, X_test, y_test, candidate_name, vectorizer=None):
     """
-    Evaluate model on test set.
+    Evaluate model on test set and extract feature importance.
 
     Args:
         model: Trained XGBoost model
         X_test: Test features
         y_test: Test labels
         candidate_name: Name of candidate
+        vectorizer: TF-IDF vectorizer (optional, for feature name mapping)
 
     Returns:
-        dict: Evaluation metrics
+        dict: Evaluation metrics including feature importance
     """
     print("=" * 80)
     print(f"MODEL EVALUATION ({candidate_name.upper()} DATASET)")
@@ -497,6 +215,33 @@ def evaluate_model(model, X_test, y_test, candidate_name):
         class_acc = class_correct / class_total if class_total > 0 else 0
         print(f"  Class {i}: {class_acc:.4f} ({class_correct}/{class_total})")
 
+    # Feature importance analysis
+    print("\n" + "=" * 80)
+    print("FEATURE IMPORTANCE ANALYSIS")
+    print("=" * 80)
+
+    importance_scores = model.feature_importances_
+    feature_indices = np.argsort(importance_scores)[::-1]  # Sort descending
+
+    # Create feature names (TF-IDF features + numeric features)
+    if vectorizer is not None:
+        tfidf_features = vectorizer.get_feature_names_out()
+        feature_names = list(tfidf_features) + ['user_followers_count', 'sentiment', 'word_count']
+    else:
+        feature_names = [f"feature_{i}" for i in range(len(importance_scores))]
+
+    print("\nTop 30 Most Important Features:")
+    top_features = []
+    for rank, idx in enumerate(feature_indices[:30], 1):
+        feature_name = feature_names[idx]
+        importance = importance_scores[idx]
+        print(f"  {rank:2d}. {feature_name:40s} : {importance:.6f}")
+        top_features.append({
+            'rank': rank,
+            'feature': feature_name,
+            'importance': importance
+        })
+
     print("\n✓ Evaluation completed\n")
 
     return {
@@ -504,7 +249,10 @@ def evaluate_model(model, X_test, y_test, candidate_name):
         'y_pred': y_pred,
         'y_test': y_test,
         'confusion_matrix': cm,
-        'classification_report': report
+        'classification_report': report,
+        'feature_importance': importance_scores,
+        'feature_names': feature_names,
+        'top_features': top_features
     }
 
 
@@ -570,18 +318,27 @@ def save_evaluation_results(metrics, candidate_name):
     # Create results directory if it doesn't exist
     os.makedirs('result/models', exist_ok=True)
 
-    # Save classification report
-    report_path = f'result/models/{candidate_name}_classification_report.txt'
+    # Save classification report with feature importance
+    report_path = f'result/models/baselineXGB_{candidate_name}_classification_report.txt'
     with open(report_path, 'w') as f:
         f.write(f"Test Accuracy: {metrics['accuracy']:.4f}\n\n")
         f.write("Classification Report:\n")
         f.write(metrics['classification_report'])
         f.write("\n\nConfusion Matrix:\n")
         f.write(str(metrics['confusion_matrix']))
+
+        # Add feature importance if available
+        if 'top_features' in metrics:
+            f.write("\n\n" + "=" * 80)
+            f.write("\nTOP 30 MOST IMPORTANT FEATURES\n")
+            f.write("=" * 80 + "\n\n")
+            for feat in metrics['top_features']:
+                f.write(f"{feat['rank']:2d}. {feat['feature']:40s} : {feat['importance']:.6f}\n")
+
     print(f"  Saved classification report to: {report_path}")
 
     # Save confusion matrix plot
-    cm_path = f'result/models/{candidate_name}_confusion_matrix.png'
+    cm_path = f'result/models/baselineXGB_{candidate_name}_confusion_matrix.png'
     class_names = [str(i) for i in range(metrics['confusion_matrix'].shape[0])]
     plot_confusion_matrix(
         metrics['confusion_matrix'],
@@ -608,14 +365,14 @@ def save_models(trump_model, biden_model, vectorizer):
     os.makedirs('models', exist_ok=True)
 
     # Save Trump model
-    trump_model_path = 'models/trump_xgb_model.joblib'
+    trump_model_path = 'models/baselineXGB_trump_model.joblib'
     print(f"Saving Trump XGBoost model to {trump_model_path}...")
     joblib.dump(trump_model, trump_model_path)
     file_size_mb = os.path.getsize(trump_model_path) / (1024 * 1024)
     print(f"  ✓ Saved successfully ({file_size_mb:.2f} MB)")
 
     # Save Biden model
-    biden_model_path = 'models/biden_xgb_model.joblib'
+    biden_model_path = 'models/baselineXGB_biden_model.joblib'
     print(f"Saving Biden XGBoost model to {biden_model_path}...")
     joblib.dump(biden_model, biden_model_path)
     file_size_mb = os.path.getsize(biden_model_path) / (1024 * 1024)
@@ -648,69 +405,110 @@ def save_models(trump_model, biden_model, vectorizer):
 def main():
     """
     Main execution pipeline for training XGBoost baseline models.
+
+    CORRECTED PIPELINE ORDER (prevents data leakage):
+    1. Load raw data
+    2. Split into train/val/test FIRST
+    3. Fit TF-IDF on training data ONLY
+    4. Transform val/test with fitted vectorizer
+    5. Train models
     """
     print("\n" + "=" * 80)
-    print("XGBoost Baseline Model Training Pipeline")
+    print("XGBoost Baseline Model Training Pipeline (No Data Leakage)")
     print("=" * 80 + "\n")
 
-    # 1. Load data
-    trump_df, joe_df = load_data()
+    # ========================================================================
+    # STEP 1: Load raw data
+    # ========================================================================
+    trump_df, joe_df = load_data('dataset/trump_features.csv', 'dataset/joe_features.csv')
 
-    # 2. Create TF-IDF features (must be done before dropping cleaned_tweet column)
-    trump_tfidf, joe_tfidf, tfidf_vectorizer = create_tfidf_features(trump_df, joe_df)
-
-    # 3. Prepare features and labels
-    X_trump, y_trump, X_joe, y_joe = prepare_features(trump_df, joe_df, trump_tfidf, joe_tfidf)
-
-    # 4. Train-test split
+    # ========================================================================
+    # STEP 2: Split data FIRST (train/val/test) - PREVENTS DATA LEAKAGE
+    # ========================================================================
     print("=" * 80)
-    print("TRAIN-TEST SPLIT")
+    print("TRAIN/VAL/TEST SPLIT (DONE BEFORE TF-IDF)")
     print("=" * 80)
     print("\nConfiguration:")
     print("  Test size: 20%")
+    print("  Validation size: 5% of training data")
     print("  Random state: 42")
-    print("  Stratified: Yes\n")
+    print("  Stratified: Yes (on engagement_bin_numeric)\n")
 
-    X_trump_train, X_trump_test, y_trump_train, y_trump_test = split_train_test(
-        X_trump, y_trump, test_size=0.2, random_state=42, name="Trump"
-    )
+    trump_train_df, trump_val_df, trump_test_df = split_data(trump_df)
+    joe_train_df, joe_val_df, joe_test_df = split_data(joe_df)
+
+    print_split_summary(trump_train_df, trump_val_df, trump_test_df, "Trump")
+    print_split_summary(joe_train_df, joe_val_df, joe_test_df, "Biden")
+    print("\n✓ Data split completed (no data leakage)\n")
+
+    # ========================================================================
+    # STEP 3: Fit TF-IDF on TRAINING data only
+    # ========================================================================
+    tfidf_vectorizer = create_tfidf_vectorizer(trump_train_df['cleaned_tweet'])
+
+    # ========================================================================
+    # STEP 4: Transform all datasets using the fitted vectorizer
+    # ========================================================================
+    print("=" * 80)
+    print("APPLYING TF-IDF TRANSFORMATION")
+    print("=" * 80)
+    print()
+
+    # Trump datasets
+    trump_train_tfidf = apply_tfidf_transform(tfidf_vectorizer, trump_train_df['cleaned_tweet'], "Trump train")
+    trump_val_tfidf = apply_tfidf_transform(tfidf_vectorizer, trump_val_df['cleaned_tweet'], "Trump val")
+    trump_test_tfidf = apply_tfidf_transform(tfidf_vectorizer, trump_test_df['cleaned_tweet'], "Trump test")
 
     print()
 
-    X_joe_train, X_joe_test, y_joe_train, y_joe_test = split_train_test(
-        X_joe, y_joe, test_size=0.2, random_state=42, name="Biden"
-    )
+    # Biden datasets
+    joe_train_tfidf = apply_tfidf_transform(tfidf_vectorizer, joe_train_df['cleaned_tweet'], "Biden train")
+    joe_val_tfidf = apply_tfidf_transform(tfidf_vectorizer, joe_val_df['cleaned_tweet'], "Biden val")
+    joe_test_tfidf = apply_tfidf_transform(tfidf_vectorizer, joe_test_df['cleaned_tweet'], "Biden test")
 
-    print("\n✓ Train-test split completed\n")
+    print("\n✓ TF-IDF transformation completed\n")
 
-    # 5. Train-validation split
+    # ========================================================================
+    # STEP 5: Prepare features (combine TF-IDF + numeric features)
+    # ========================================================================
     print("=" * 80)
-    print("TRAIN-VALIDATION SPLIT")
+    print("FEATURE PREPARATION (TF-IDF + NUMERIC)")
     print("=" * 80)
-    print("\nConfiguration:")
-    print("  Validation size: 5%")
-    print("  Random state: 42")
-    print("  Stratified: Yes\n")
-
-    X_trump_train_orig, X_trump_val, y_trump_train_orig, y_trump_val = split_train_val(
-        X_trump_train, y_trump_train, val_size=0.05, random_state=42, name="Trump"
-    )
-
     print()
 
-    X_joe_train_orig, X_joe_val, y_joe_train_orig, y_joe_val = split_train_val(
-        X_joe_train, y_joe_train, val_size=0.05, random_state=42, name="Biden"
-    )
+    numeric_cols = ['user_followers_count', 'sentiment', 'word_count']
 
-    print("\n✓ Train-validation split completed\n")
+    # Trump features
+    X_trump_train, y_trump_train = prepare_features(trump_train_df, trump_train_tfidf, numeric_cols)
+    X_trump_val, y_trump_val = prepare_features(trump_val_df, trump_val_tfidf, numeric_cols)
+    X_trump_test, y_trump_test = prepare_features(trump_test_df, trump_test_tfidf, numeric_cols)
 
-    # 6. Downsample training data
+    print_feature_summary(X_trump_train, y_trump_train, "Trump train")
+    print_feature_summary(X_trump_val, y_trump_val, "Trump val")
+    print_feature_summary(X_trump_test, y_trump_test, "Trump test")
+
+    # Biden features
+    X_joe_train, y_joe_train = prepare_features(joe_train_df, joe_train_tfidf, numeric_cols)
+    X_joe_val, y_joe_val = prepare_features(joe_val_df, joe_val_tfidf, numeric_cols)
+    X_joe_test, y_joe_test = prepare_features(joe_test_df, joe_test_tfidf, numeric_cols)
+
+    print_feature_summary(X_joe_train, y_joe_train, "Biden train")
+    print_feature_summary(X_joe_val, y_joe_val, "Biden val")
+    print_feature_summary(X_joe_test, y_joe_test, "Biden test")
+
+    print("\n✓ Feature preparation completed\n")
+
+    # ========================================================================
+    # STEP 6: Downsample training data only
+    # ========================================================================
     X_trump_train_final, y_trump_train_final, X_joe_train_final, y_joe_train_final = apply_downsampling(
-        X_trump_train_orig, y_trump_train_orig,
-        X_joe_train_orig, y_joe_train_orig
+        X_trump_train, y_trump_train,
+        X_joe_train, y_joe_train
     )
 
-    # 7. Compute sample weights
+    # ========================================================================
+    # STEP 7: Compute sample weights
+    # ========================================================================
     print("=" * 80)
     print("COMPUTING SAMPLE WEIGHTS FOR CLASS IMBALANCE")
     print("=" * 80)
@@ -722,7 +520,9 @@ def main():
 
     print("\n✓ Sample weights computed\n")
 
-    # 8. Train Trump model
+    # ========================================================================
+    # STEP 8: Train Trump model
+    # ========================================================================
     trump_model = train_xgboost_model(
         X_trump_train_final, y_trump_train_final,
         X_trump_val, y_trump_val,
@@ -730,7 +530,9 @@ def main():
         "Trump"
     )
 
-    # 9. Train Biden model
+    # ========================================================================
+    # STEP 9: Train Biden model
+    # ========================================================================
     biden_model = train_xgboost_model(
         X_joe_train_final, y_joe_train_final,
         X_joe_val, y_joe_val,
@@ -738,13 +540,15 @@ def main():
         "Biden"
     )
 
-    # 10. Evaluate Trump model
-    trump_metrics = evaluate_model(trump_model, X_trump_test, y_trump_test, "Trump")
+    # ========================================================================
+    # STEP 10: Evaluate models (with feature importance analysis)
+    # ========================================================================
+    trump_metrics = evaluate_model(trump_model, X_trump_test, y_trump_test, "Trump", tfidf_vectorizer)
+    biden_metrics = evaluate_model(biden_model, X_joe_test, y_joe_test, "Biden", tfidf_vectorizer)
 
-    # 11. Evaluate Biden model
-    biden_metrics = evaluate_model(biden_model, X_joe_test, y_joe_test, "Biden")
-
-    # 12. Save evaluation results
+    # ========================================================================
+    # STEP 11: Save evaluation results
+    # ========================================================================
     print("=" * 80)
     print("SAVING EVALUATION RESULTS")
     print("=" * 80)
@@ -755,10 +559,14 @@ def main():
 
     print("\n✓ Evaluation results saved\n")
 
-    # 13. Save models
+    # ========================================================================
+    # STEP 12: Save models
+    # ========================================================================
     save_models(trump_model, biden_model, tfidf_vectorizer)
 
+    # ========================================================================
     # Final summary
+    # ========================================================================
     print("=" * 80)
     print("PIPELINE COMPLETED SUCCESSFULLY")
     print("=" * 80)
@@ -767,15 +575,14 @@ def main():
     print(f"  Biden test accuracy: {biden_metrics['accuracy']:.4f}")
     print("\nOutput files:")
     print("  Models:")
-    print("    - models/trump_xgb_model.joblib")
-    print("    - models/biden_xgb_model.joblib")
-    print("    - models/tfidf_vectorizer.joblib")
+    print("    - models/baselineXGB_trump_model.joblib")
+    print("    - models/baselineXGB_biden_model.joblib")
+    print("    - models/baselineXGB_tfidf_vectorizer.joblib")
     print("  Evaluation results:")
-    print("    - results/models/trump_classification_report.txt")
-    print("    - results/models/trump_confusion_matrix.png")
-    print("    - results/models/biden_classification_report.txt")
-    print("    - results/models/biden_confusion_matrix.png")
-    print("\n" + "=" * 80 + "\n")
+    print("    - result/models/baselineXGB_trump_classification_report.txt")
+    print("    - result/models/baselineXGB_trump_confusion_matrix.png")
+    print("    - result/models/baselineXGB_biden_classification_report.txt")
+    print("    - result/models/baselineXGB_biden_confusion_matrix.png")
 
 
 if __name__ == "__main__":
